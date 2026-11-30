@@ -7,7 +7,8 @@ WORKDIR /src
 # Copy Directory.Build.props và .csproj trước để tận dụng Docker layer cache khi restore NuGet
 COPY Directory.Build.props .
 COPY src/ChasingLight.Api/ChasingLight.Api.csproj src/ChasingLight.Api/
-RUN dotnet restore src/ChasingLight.Api/ChasingLight.Api.csproj
+RUN dotnet restore src/ChasingLight.Api/ChasingLight.Api.csproj \
+    /p:UseArtifactsOutput=false
 
 # Copy mã nguồn API và publish bản Release độc lập (tắt AppHost để chạy trực tiếp qua dotnet)
 COPY src/ChasingLight.Api/ src/ChasingLight.Api/
