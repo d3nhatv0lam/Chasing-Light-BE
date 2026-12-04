@@ -216,7 +216,6 @@ Chasing-Light-BE/
 ├── Directory.Build.props
 ├── Dockerfile
 ├── docker-compose.yml
-├── seed_stages.sql             # Script seed 30 màn chơi vào PostgreSQL
 └── LICENSE
 ```
 
