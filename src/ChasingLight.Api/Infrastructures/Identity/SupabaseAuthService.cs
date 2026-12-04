@@ -319,7 +319,7 @@ public class SupabaseAuthService : IAuthService
         using var updateMessage = new HttpRequestMessage(HttpMethod.Put, "auth/v1/user");
         updateMessage.Headers.Add("apikey", _options.PublishableKey);
         updateMessage.Headers.Authorization = new AuthenticationHeaderValue("Bearer", verifyData.AccessToken);
-        updateMessage.Content = JsonContent.Create(new { password = request.NewPassword });
+        updateMessage.Content = JsonContent.Create(new { password = request.NewPassword, data = new { has_password = true } });
 
         HttpResponseMessage updateResponse;
         try
@@ -354,7 +354,7 @@ public class SupabaseAuthService : IAuthService
         using var requestMessage = new HttpRequestMessage(HttpMethod.Put, "auth/v1/user");
         requestMessage.Headers.Add("apikey", _options.PublishableKey);
         requestMessage.Headers.Authorization = new AuthenticationHeaderValue("Bearer", userAccessToken.Trim());
-        requestMessage.Content = JsonContent.Create(new { password = request.NewPassword });
+        requestMessage.Content = JsonContent.Create(new { password = request.NewPassword, data = new { has_password = true } });
 
         HttpResponseMessage response;
         try

@@ -242,4 +242,37 @@ public class SupabaseAuthServiceTests
         Assert.Equal("recovery-tok", handler.Requests[0].Headers.Authorization!.Parameter);
         Assert.Equal(HttpMethod.Post, handler.Requests[1].Method);
     }
+
+    [Fact]
+    public async Task SetPasswordAsync_SetsHasPasswordMetadataAndLogsIn()
+    {
+        using var db = TestDbContextFactory.CreateContext();
+        var userId = Guid.NewGuid();
+        var capturedBodies = new List<string>();
+        var responses = new Queue<HttpResponseMessage>(new[]
+        {
+            MockHttpMessageHandler.JsonResponse(HttpStatusCode.OK, $$"""{"id": "{{userId}}", "email": "oauth@example.com"}"""),
+            MockHttpMessageHandler.JsonResponse(HttpStatusCode.OK, $$"""
+                {
+                  "access_token": "new-jwt",
+                  "refresh_token": "new-ref",
+                  "expires_in": 3600,
+                  "user": { "id": "{{userId}}", "email": "oauth@example.com" }
+                }
+                """)
+        });
+
+        var handler = new MockHttpMessageHandler(async (req, ct) =>
+        {
+            capturedBodies.Add(req.Content is not null ? await req.Content.ReadAsStringAsync(ct) : "");
+            return responses.Dequeue();
+        });
+
+        var sut = CreateSut(handler, db);
+        var result = await sut.SetPasswordAsync("oauth-tok", "oauth@example.com", new SetPasswordRequest("secret123"));
+
+        Assert.Equal("new-jwt", result.AccessToken);
+        Assert.Equal(2, capturedBodies.Count);
+        Assert.Contains("\"has_password\":true", capturedBodies[0]);
+    }
 }
