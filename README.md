@@ -173,19 +173,25 @@ docker compose up -d --build
 
 Container chạy ở môi trường `Production` và ánh xạ cổng **`5013:8080`**, truy cập API tại `http://localhost:5013`.
 
-#### Cách 3: Chạy trực tiếp từ Docker Hub (không cần build source)
+#### Cách 3: Chạy trực tiếp từ Docker Hub với Docker Compose (không cần build source)
 
-Image được GitHub Actions tự động build và đẩy lên Docker Hub sau khi vượt qua toàn bộ bộ test khi merge vào `main` (hoặc tạo release tag `v*`) với các tag `latest`, `sha-<commit>` và semver:
+Image được GitHub Actions tự động build và đẩy lên Docker Hub (`d3nhatv0lam/chasing-light-api`) sau khi vượt qua toàn bộ bộ test khi merge vào `main` hoặc tạo release tag `v*` (kèm các tag `latest`, `sha-<commit>` và semver).
+
+File cấu hình secret `appsettings.Production.json` **không** được nhúng vào image mà được mount read-only từ máy host lúc chạy:
+
+1. Đảm bảo đã có file `src/ChasingLight.Api/appsettings.Production.json` (tạo từ mẫu `appsettings.example.json`).
+2. Kéo image mới nhất và khởi chạy bằng `docker-compose.prod.yml`:
 
 ```bash
-docker pull <DOCKERHUB_USERNAME>/chasing-light-api:latest
-docker run -d --name chasing-light-api \
-  -p 5013:8080 \
-  -e ConnectionStrings__SupabaseDatabase="Host=YOUR_SUPABASE_POOLER_HOST;Port=6543;Database=postgres;Username=YOUR_SUPABASE_USERNAME;Password=YOUR_PASSWORD;Pooling=true;" \
-  -e Supabase__Url="https://YOUR_PROJECT_REF.supabase.co" \
-  -e Supabase__PublishableKey="YOUR_SUPABASE_PUBLISHABLE_KEY" \
-  <DOCKERHUB_USERNAME>/chasing-light-api:latest
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
 ```
+
+> [!TIP]
+> Có thể chỉ định phiên bản cụ thể (hoặc rollback) bằng `IMAGE_TAG` và đổi đường dẫn file cấu hình (khi deploy lên VPS không clone source) bằng `APPSETTINGS_PATH`:
+> ```bash
+> IMAGE_TAG=sha-e2d9adb APPSETTINGS_PATH=./appsettings.Production.json docker compose -f docker-compose.prod.yml up -d
+> ```
 
 ### Kiểm tra sau khi chạy
 
@@ -230,6 +236,7 @@ Chasing-Light-BE/
 ├── Directory.Build.props
 ├── Dockerfile
 ├── docker-compose.yml
+├── docker-compose.prod.yml     # Kéo image trực tiếp từ Docker Hub & mount appsettings.Production.json
 └── LICENSE
 ```
 
