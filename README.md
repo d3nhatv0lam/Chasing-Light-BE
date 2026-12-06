@@ -173,6 +173,20 @@ docker compose up -d --build
 
 Container chạy ở môi trường `Production` và ánh xạ cổng **`5013:8080`**, truy cập API tại `http://localhost:5013`.
 
+#### Cách 3: Chạy trực tiếp từ Docker Hub (không cần build source)
+
+Image được GitHub Actions tự động build và đẩy lên Docker Hub sau khi vượt qua toàn bộ bộ test khi merge vào `main` (hoặc tạo release tag `v*`) với các tag `latest`, `sha-<commit>` và semver:
+
+```bash
+docker pull <DOCKERHUB_USERNAME>/chasing-light-api:latest
+docker run -d --name chasing-light-api \
+  -p 5013:8080 \
+  -e ConnectionStrings__SupabaseDatabase="Host=YOUR_SUPABASE_POOLER_HOST;Port=6543;Database=postgres;Username=YOUR_SUPABASE_USERNAME;Password=YOUR_PASSWORD;Pooling=true;" \
+  -e Supabase__Url="https://YOUR_PROJECT_REF.supabase.co" \
+  -e Supabase__PublishableKey="YOUR_SUPABASE_PUBLISHABLE_KEY" \
+  <DOCKERHUB_USERNAME>/chasing-light-api:latest
+```
+
 ### Kiểm tra sau khi chạy
 
 - Kiểm tra trạng thái:
@@ -212,7 +226,7 @@ Chasing-Light-BE/
 │       └── create-supabase-db.sql  # Script tạo bảng, index & trigger trên Supabase
 ├── tests/
 │   └── ChasingLight.Api.Tests/ # Unit tests, Integration tests & Test helpers
-├── .github/workflows/ci.yml    # GitHub Actions: build, test & verify Docker image
+├── .github/workflows/ci.yml    # GitHub Actions CI/CD: build, test & đẩy Docker image lên Docker Hub
 ├── Directory.Build.props
 ├── Dockerfile
 ├── docker-compose.yml
